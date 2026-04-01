@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.accounting.mapper.AccountRecordMapper">
+    
+    <select id="selectPageWithCategory" resultType="com.smart.accounting.entity.AccountRecord">
+        SELECT r.*, c.name as category_name, c.icon as category_icon
+        FROM account_record r
+        LEFT JOIN category c ON r.category_id = c.id
+        WHERE r.user_id = #{userId} AND r.deleted = 0
+        <if test="type != null">
+            AND r.type = #{type}
+        </if>
+        <if test="categoryId != null">
+            AND r.category_id = #{categoryId}
+        </if>
+        <if test="startDate != null">
+            AND r.record_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND r.record_date &lt;= #{endDate}
+        </if>
+        ORDER BY r.record_date DESC, r.create_time DESC
+    </select>
+    
+    <select id="selectCategoryStatistics" resultType="java.util.Map">
+        SELECT c.name as categoryName, c.icon as categoryIcon, 
+               SUM(r.amount) as totalAmount, COUNT(*) as count
+        FROM account_record r
+        LEFT JOIN category c ON r.category_id = c.id
+        WHERE r.user_id = #{userId} AND r.deleted = 0 AND r.type = #{type}
+        <if test="startDate != null">
+            AND r.record_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND r.record_date &lt;= #{endDate}
+        </if>
+        GROUP BY r.category_id, c.name, c.icon
+        ORDER BY totalAmount DESC
+    </select>
+    
+    <select id="selectTrendStatistics" resultType="java.util.Map">
+        SELECT DATE_FORMAT(r.record_date, '%Y-%m-%d') as date,
+               SUM(CASE WHEN r.type = 1 THEN r.amount ELSE 0 END) as income,
+               SUM(CASE WHEN r.type = 2 THEN r.amount ELSE 0 END) as expense
+        FROM account_record r
+        WHERE r.user_id = #{userId} AND r.deleted = 0
+        <if test="startDate != null">
+            AND r.record_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND r.record_date &lt;= #{endDate}
+        </if>
+        GROUP BY r.record_date
+        ORDER BY r.record_date ASC
+    </select>
+</mapper>

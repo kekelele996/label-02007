@@ -1,0 +1,36 @@
+# IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# Backend
+smart-accounting-system/backend/target/
+smart-accounting-system/backend/*.jar
+smart-accounting-system/backend/*.war
+smart-accounting-system/backend/*.class
+smart-accounting-system/backend/.mvn/
+smart-accounting-system/backend/mvnw
+smart-accounting-system/backend/mvnw.cmd
+
+# Frontend
+smart-accounting-system/frontend/node_modules/
+smart-accounting-system/frontend/dist/
+smart-accounting-system/frontend/.vite/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Docker
+docker-compose.override.yml
