@@ -35,10 +35,11 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import dayjs from 'dayjs'
 import { getCategories } from '@/api/category'
 import { createRecord, updateRecord } from '@/api/record'
+import { checkBudgetWarning } from '@/api/budget'
 
 const props = defineProps({ record: Object })
 const emit = defineEmits(['update:modelValue', 'success'])
@@ -84,8 +85,7 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 
-const handleSubmit = async () => {
-  await formRef.value.validate()
+const doSubmit = async () => {
   submitting.value = true
   try {
     if (props.record) {
@@ -100,6 +100,39 @@ const handleSubmit = async () => {
   } finally {
     submitting.value = false
   }
+}
+
+const handleSubmit = async () => {
+  await formRef.value.validate()
+  
+  if (!props.record && form.value.type === 2) {
+    const warning = await checkBudgetWarning({
+      recordDate: form.value.recordDate,
+      categoryId: form.value.categoryId,
+      amount: form.value.amount
+    })
+    
+    if (warning.hasWarning) {
+      const warningText = warning.warnings.map(w => w.message).join('\n')
+      const isDanger = warning.warnings.some(w => w.level === 'danger')
+      
+      try {
+        await ElMessageBox.confirm(
+          `${warningText}\n\n是否继续提交？`,
+          isDanger ? '预算超支警告' : '预算预警提醒',
+          {
+            confirmButtonText: '继续提交',
+            cancelButtonText: '取消',
+            type: isDanger ? 'error' : 'warning'
+          }
+        )
+      } catch {
+        return
+      }
+    }
+  }
+  
+  await doSubmit()
 }
 
 watch(visible, (val) => {
