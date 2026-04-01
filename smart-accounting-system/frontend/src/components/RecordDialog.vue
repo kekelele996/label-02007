@@ -35,10 +35,11 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import dayjs from 'dayjs'
 import { getCategories } from '@/api/category'
 import { createRecord, updateRecord } from '@/api/record'
+import { checkBudgetBeforeCreate } from '@/api/budget'
 
 const props = defineProps({ record: Object })
 const emit = defineEmits(['update:modelValue', 'success'])
@@ -84,8 +85,7 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 
-const handleSubmit = async () => {
-  await formRef.value.validate()
+const doSubmit = async () => {
   submitting.value = true
   try {
     if (props.record) {
@@ -100,6 +100,36 @@ const handleSubmit = async () => {
   } finally {
     submitting.value = false
   }
+}
+
+const handleSubmit = async () => {
+  await formRef.value.validate()
+
+  if (form.value.type === 2 && !props.record) {
+    try {
+      const budgetCheck = await checkBudgetBeforeCreate(form.value.categoryId, form.value.amount, form.value.recordDate)
+      if (budgetCheck.showWarning) {
+        let message = budgetCheck.warnings.join('\n\n')
+        await ElMessageBox.confirm(
+          message,
+          '预算提醒',
+          {
+            confirmButtonText: '继续提交',
+            cancelButtonText: '取消',
+            type: 'warning',
+            distinguishCancelAndClose: true
+          }
+        )
+      }
+    } catch (e) {
+      if (e === 'cancel' || e === 'close') {
+        return
+      }
+      console.error('预算检查失败', e)
+    }
+  }
+
+  await doSubmit()
 }
 
 watch(visible, (val) => {

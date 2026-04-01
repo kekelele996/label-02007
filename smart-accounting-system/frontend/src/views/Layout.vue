@@ -18,6 +18,10 @@
           <el-icon><Grid /></el-icon>
           <span>分类管理</span>
         </el-menu-item>
+        <el-menu-item index="/budget">
+          <el-icon><Wallet /></el-icon>
+          <span>预算管理</span>
+        </el-menu-item>
         <el-menu-item index="/statistics">
           <el-icon><PieChart /></el-icon>
           <span>统计报表</span>
