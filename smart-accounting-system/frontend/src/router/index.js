@@ -34,6 +34,11 @@ const routes = [
         component: () => import('@/views/Statistics.vue')
       },
       {
+        path: 'budget',
+        name: 'Budget',
+        component: () => import('@/views/Budget.vue')
+      },
+      {
         path: 'settings',
         name: 'Settings',
         component: () => import('@/views/Settings.vue')
