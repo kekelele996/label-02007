@@ -22,6 +22,10 @@
           <el-icon><PieChart /></el-icon>
           <span>统计报表</span>
         </el-menu-item>
+        <el-menu-item index="/budgets">
+          <el-icon><Wallet /></el-icon>
+          <span>预算管理</span>
+        </el-menu-item>
         <el-menu-item index="/settings">
           <el-icon><Setting /></el-icon>
           <span>个人设置</span>
