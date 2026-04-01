@@ -1,5 +1,13 @@
 <template>
   <el-dialog v-model="visible" :title="props.record ? '编辑记录' : '记一笔'" width="500px" @close="resetForm">
+    <el-alert
+      v-if="budgetWarning.show"
+      :type="budgetWarning.type"
+      :title="budgetWarning.title"
+      :description="budgetWarning.description"
+      :closable="false"
+      style="margin-bottom: 16px"
+    />
     <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
       <el-form-item label="类型" prop="type">
         <el-radio-group v-model="form.type" @change="handleTypeChange">
@@ -35,10 +43,11 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import dayjs from 'dayjs'
 import { getCategories } from '@/api/category'
 import { createRecord, updateRecord } from '@/api/record'
+import { checkBudgetWarning } from '@/api/budget'
 
 const props = defineProps({ record: Object })
 const emit = defineEmits(['update:modelValue', 'success'])
@@ -47,6 +56,12 @@ const visible = defineModel({ type: Boolean, default: false })
 const formRef = ref()
 const submitting = ref(false)
 const categories = ref([])
+const budgetWarning = ref({
+  show: false,
+  type: 'warning',
+  title: '',
+  description: ''
+})
 
 const form = ref({
   type: 2,
@@ -81,11 +96,51 @@ const resetForm = () => {
     recordDate: dayjs().format('YYYY-MM-DD'),
     remark: ''
   }
+  budgetWarning.value = {
+    show: false,
+    type: 'warning',
+    title: '',
+    description: ''
+  }
   formRef.value?.resetFields()
 }
 
 const handleSubmit = async () => {
   await formRef.value.validate()
+  
+  if (!props.record && form.value.type === 2 && form.value.amount) {
+    const recordMonth = form.value.recordDate.substring(0, 7)
+    const result = await checkBudgetWarning(recordMonth, form.value.amount)
+    
+    if (result.warningType !== 'NONE') {
+      if (result.warningType === 'OVER') {
+        budgetWarning.value = {
+          show: true,
+          type: 'error',
+          title: '⚠️ 预算超支警告',
+          description: `添加这笔支出后，本月总支出将达到 ¥${Number(result.newTotal).toFixed(2)}，超出预算 ¥${Number(result.newTotal - result.budgetAmount).toFixed(2)}`
+        }
+      } else if (result.warningType === 'WARNING') {
+        budgetWarning.value = {
+          show: true,
+          type: 'warning',
+          title: '⚡ 预算预警',
+          description: `添加这笔支出后，本月总支出将达到 ¥${Number(result.newTotal).toFixed(2)}，已达到预算的 ${Number(result.newPercentage).toFixed(1)}%`
+        }
+      }
+      
+      try {
+        await ElMessageBox.confirm('是否继续提交？', '预算提示', {
+          confirmButtonText: '继续提交',
+          cancelButtonText: '取消',
+          type: result.warningType === 'OVER' ? 'error' : 'warning'
+        })
+      } catch {
+        return
+      }
+    }
+  }
+  
   submitting.value = true
   try {
     if (props.record) {

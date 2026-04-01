@@ -48,3 +48,17 @@ CREATE TABLE IF NOT EXISTS account_record (
     INDEX idx_user_type (user_id, type),
     INDEX idx_category (category_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Account Record Table';
+
+-- Budget Table
+CREATE TABLE IF NOT EXISTS budget (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL COMMENT 'User ID',
+    category_id BIGINT COMMENT 'Category ID, null means total budget',
+    budget_month VARCHAR(7) NOT NULL COMMENT 'Budget month, format: yyyy-MM',
+    amount DECIMAL(12,2) NOT NULL COMMENT 'Budget amount',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Create Time',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Update Time',
+    deleted TINYINT DEFAULT 0 COMMENT 'Deleted Flag',
+    UNIQUE KEY uk_user_month_category (user_id, budget_month, category_id),
+    INDEX idx_user_month (user_id, budget_month)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Budget Table';

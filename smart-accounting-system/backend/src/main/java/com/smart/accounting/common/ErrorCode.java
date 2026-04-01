@@ -27,7 +27,9 @@ public enum ErrorCode {
     CATEGORY_NOT_FOUND(3001, "分类不存在"),
     CATEGORY_IN_USE(3002, "分类下存在记录，无法删除"),
     RECORD_NOT_FOUND(3003, "记录不存在"),
-    NO_PERMISSION(3004, "无权限操作此资源");
+    NO_PERMISSION(3004, "无权限操作此资源"),
+    BUDGET_NOT_FOUND(3005, "预算不存在"),
+    BUDGET_ALREADY_EXISTS(3006, "该月份的预算已存在");
     
     private final int code;
     private final String message;
